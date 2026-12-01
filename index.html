@@ -73,7 +73,7 @@ footer a{color:var(--gold)}
 <div id="out"></div>
 
 <footer>
-  <p>天体の位置は <a href="https://www.astro.com/swisseph/" target="_blank" rel="noopener noreferrer">Swiss Ephemeris</a> で算出したデータを使っています（1920〜2045年）。ドラゴンヘッドは平均交点（Mean Node）です。</p>
+  <p>天体の位置は <a href="https://www.astro.com/swisseph/" target="_blank" rel="noopener noreferrer">Swiss Ephemeris</a> で算出したデータを使っています（1920〜2045年）。ドラゴンヘッドは平均交点（Mean Node）です。1948〜1951年の夏時間は、自動で直して計算しています。</p>
   <p style="margin-top:10px">これまでとこれからの「節目の年」は、こちらで出せます。<br><a href="https://kira-ring777.github.io/turning-points/" target="_blank" rel="noopener noreferrer">▶ あなたの節目の年</a></p>
   <p style="margin-top:10px">作成：旅する星と香りのセラピスト ひろみ</p>
 </footer>
@@ -121,6 +121,11 @@ function ascmc(jd,lat,lon){
   ASC=((ASC%360)+360)%360;
   return{ASC:ASC,MC:MC};
 }
+/* ★2026-12-01 1948〜1951年の夏時間（tzdata Asia/Tokyo）＝ローカルの時計で [開始日 0:00, 終了日 1:00) は1時間引いて計算する（サビアンツールと同じ） */
+const DST=[[1948,5,2,9,12],[1949,4,3,9,11],[1950,5,7,9,10],[1951,5,6,9,9]];
+function isDST(y,m,d,h,mi){const r=DST.find(x=>x[0]===y);if(!r)return false;
+  const t=m*1e6+d*1e4+h*100+mi;return t>=r[1]*1e6+r[2]*1e4 && t<r[3]*1e6+r[4]*1e4+100;}
+function jdLocal(y,m,d,h,mi){return jdOf(y,m,d,h,mi)-(isDST(y,m,d,h,mi)?1/24:0);}
 const SIGNS=["牡羊座","牡牛座","双子座","蟹座","獅子座","乙女座","天秤座","蠍座","射手座","山羊座","水瓶座","魚座"];
 const PLACES=[["北海道",43.06,141.35],["青森",40.82,140.74],["岩手",39.70,141.15],["宮城",38.27,140.87],["秋田",39.72,140.10],["山形",38.24,140.36],["福島",37.75,140.47],["茨城",36.34,140.45],["栃木",36.57,139.88],["群馬",36.39,139.06],["埼玉",35.86,139.65],["千葉",35.61,140.12],["東京",35.69,139.69],["神奈川",35.45,139.64],["新潟",37.90,139.02],["富山",36.70,137.21],["石川",36.59,136.63],["福井",36.07,136.22],["山梨",35.66,138.57],["長野",36.65,138.18],["岐阜",35.39,136.72],["静岡",34.98,138.38],["愛知",35.18,136.91],["三重",34.73,136.51],["滋賀",35.00,135.87],["京都",35.02,135.76],["大阪",34.69,135.52],["兵庫",34.69,135.18],["奈良",34.69,135.83],["和歌山",34.23,135.17],["鳥取",35.50,134.24],["島根",35.47,133.05],["岡山",34.66,133.93],["広島",34.40,132.46],["山口",34.19,131.47],["徳島",34.07,134.56],["香川",34.34,134.04],["愛媛",33.84,132.77],["高知",33.56,133.53],["福岡",33.61,130.42],["佐賀",33.25,130.30],["長崎",32.74,129.87],["熊本",32.79,130.74],["大分",33.24,131.61],["宮崎",31.91,131.42],["鹿児島",31.56,130.56],["沖縄",26.21,127.68]];
 const sel=document.getElementById('place');
@@ -210,9 +215,9 @@ function run(){
   if(!y||!m||!d||y<1920||y>2045||m<1||m>12||d<1||d>31){err.textContent='生まれた年・月・日を入れてください（1920〜2045年）。';return;}
   const hv=document.getElementById('bh').value, mv=document.getElementById('bmin').value;
   const hasTime = hv!=='' && !isNaN(+hv);
-  const j0=jdOf(y,m,d,hasTime?+hv:12,hasTime?(+mv||0):0), jA=jdOf(y,m,d,0,0), jB=jdOf(y,m,d,23,59);
+  const j0=jdLocal(y,m,d,hasTime?+hv:12,hasTime?(+mv||0):0), jA=jdLocal(y,m,d,0,0), jB=jdLocal(y,m,d,23,59);
   let split=false, nearAny=false, nearAngle=false;
-  const jC=hasTime?j0:jdOf(y,m,d,12,0);
+  const jC=hasTime?j0:jdLocal(y,m,d,12,0);
   const SHORTNM={SUN:'太陽',MOON:'月',MER:'水星',VEN:'金星',MAR:'火星',JUP:'木星',SAT:'土星',URA:'天王星',NEP:'海王星',PLU:'冥王星',NODE:'DH',CHI:'キロン'};
   const pts=BODIES.map(([k,ja,fn])=>({k:k,ja:SHORTNM[k],L:fn(jC)})).filter(p=>p.L!==null).map(p=>({...p,L:N360(p.L)}));
   let am=null; if(hasTime){const p=PLACES[+sel.value]; am=ascmc(j0,p[1],p[2]);}
@@ -243,6 +248,7 @@ function run(){
   if(split)h+='<p class="note">※ お生まれの日に星座を移っているので、2つ出ています。上の「＋ 生まれた時間と場所がわかる方へ」に時間を入れると、どちらか確かめられます。</p>';
   if(nearAny)h+='<p class="note">＊（天体）星座の境目のすぐ近くです。生まれた時間や計算のしかたによって、となりの星座になることがあります。</p>';
   if(nearAngle)h+='<p class="note">＊（アセンダント・MC）星座の境目の近くです。生まれた場所（県庁所在地で計算しています）や時間が少し違うと、となりの星座になることがあります。</p>';
+  if(hasTime&&isDST(y,m,d,+hv,(+mv||0)))h+='<p class="note">お生まれの日時は夏時間（1948〜1951年）の期間なので、1時間戻して計算しています。</p>';
   h+='<p class="note" style="margin-top:14px"><strong>アセンダント（ASC）</strong>＝生まれた瞬間、東の地平線にあった星座。<strong>MC</strong>＝生まれた瞬間、空のいちばん高いところにあった星座。<strong>ドラゴンヘッド</strong>（円の絵ではDH）＝月の通り道と太陽の通り道が交わる点のひとつ。<strong>キロン</strong>＝土星と天王星のあいだをめぐる小さな天体。</p>';
   /* ★2026-12-01 Hiromi＝表（文章）が先、図があと（記事から「水星は何座？」を見に来る人が、開いてすぐ表を見られるように） */
   h+='<h2>生まれた日の空</h2>'+chartSVG(pts,am?am.ASC:null,am?am.MC:null)+
