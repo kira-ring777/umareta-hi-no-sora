@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あなたの生まれた日の空 ― 10の天体とASC・MC</title>
+<style>
+:root{ --gold:#B08D57; --gold-l:#E3D3BC; --cream:#FBF7F1; --text:#3A3632; --sub:#7C736A; --line:#EAE3D9; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--text);background:#fff;line-height:1.9;font-size:16px}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 72px}
+h1{font-family:"Hiragino Mincho ProN",serif;font-size:23px;font-weight:600;letter-spacing:.04em;margin-bottom:8px}
+.lead{color:var(--sub);font-size:14.5px;margin-bottom:26px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:22px}
+label{display:block;font-size:13.5px;color:var(--sub);margin-bottom:6px;letter-spacing:.03em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.row>div{flex:1;min-width:92px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:16px;background:#fff;color:var(--text);font-family:inherit}
+button{width:100%;padding:14px;border:0;border-radius:6px;background:var(--gold);color:#fff;font-size:16px;font-family:inherit;letter-spacing:.08em;cursor:pointer;margin-top:4px}
+button:hover{background:#9C7B49}
+details.opt{margin-top:4px;border-top:1px dashed var(--gold-l);padding-top:14px}
+details.opt summary{cursor:pointer;font-size:14px;color:var(--gold);letter-spacing:.03em;list-style:none}
+details.opt summary::-webkit-details-marker{display:none}
+details.opt summary::before{content:"＋ ";font-weight:700}
+details.opt[open] summary::before{content:"− "}
+.note{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.8}
+#out{display:none}
+h2{font-family:"Hiragino Mincho ProN",serif;font-size:17px;font-weight:600;color:var(--gold);border-bottom:1px solid var(--gold-l);padding-bottom:6px;margin:28px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--sub);font-size:12.5px;letter-spacing:.05em}
+td.nm{white-space:nowrap;width:9.5em}
+td.sg{font-family:"Hiragino Mincho ProN",serif;font-weight:600}
+td.sg .mk{font-family:inherit;font-weight:400;color:var(--gold);font-size:12px;margin-left:4px}
+tr.sep td{border-top:2px solid var(--gold-l)}
+td.none{color:#AAA299;font-size:13.5px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub);line-height:1.85}
+footer a{color:var(--gold)}
+.err{color:#B5453F;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>あなたの生まれた日の空</h1>
+<p class="lead">生年月日を入れると、生まれたときに10の天体がどの星座にいたかと、その日の空の様子がわかります。生まれた時間と場所がわかる方は、アセンダントとMCも出ます。</p>
+
+<div class="card">
+  <label>生まれた日</label>
+  <div class="row">
+    <div><input id="by" type="number" inputmode="numeric" placeholder="1970" min="1920" max="2045"></div>
+    <div><input id="bm" type="number" inputmode="numeric" placeholder="5" min="1" max="12"></div>
+    <div><input id="bd" type="number" inputmode="numeric" placeholder="20" min="1" max="31"></div>
+  </div>
+
+  <details class="opt">
+    <summary>生まれた時間と場所がわかる方へ</summary>
+    <p class="note">入れると、<strong>アセンダント・MC</strong>が出ます。月の星座もはっきりします。わからなければ空のままで大丈夫です。</p>
+    <div class="row" style="margin-top:12px">
+      <div><label>時</label><input id="bh" type="number" inputmode="numeric" placeholder="5" min="0" max="23"></div>
+      <div><label>分</label><input id="bmin" type="number" inputmode="numeric" placeholder="30" min="0" max="59"></div>
+      <div style="flex:2;min-width:150px"><label>生まれた場所</label>
+        <select id="place"></select></div>
+    </div>
+    <p class="note" style="margin-top:0">生まれた場所は、<strong>県庁所在地</strong>で計算しています。</p>
+  </details>
+
+  <button id="go">星座を出す</button>
+  <div id="err" class="err"></div>
+  <p class="note">入れた生年月日は、どこにも送られません。このページの中だけで計算しています。</p>
+</div>
+
+<div id="out"></div>
+
+<footer>
+  <p>天体の位置は <a href="https://www.astro.com/swisseph/" target="_blank" rel="noopener noreferrer">Swiss Ephemeris</a> で算出したデータを使っています（1920〜2045年）。ドラゴンヘッドは平均交点（Mean Node）です。</p>
+  <p style="margin-top:10px">これまでとこれからの「節目の年」は、こちらで出せます。<br><a href="https://kira-ring777.github.io/turning-points/" target="_blank" rel="noopener noreferrer">▶ あなたの節目の年</a></p>
+  <p style="margin-top:10px">作成：旅する星と香りのセラピスト ひろみ</p>
+</footer>
+
+</div>
+
+<script src="ephem.js"></script>
+<script src="ephem_natal.js"></script>
+<script>
+/* ── 2026-12-01 新設（Hiromi「せっかくなので、もっと汎用性の高いツールを作りたい」）──
+   ★きっかけ＝射手座の取扱説明書③（水星の星座で3通りに分かれる）。ホロスコープを出したことがない読者が、
+     有料記事の中で置き去りにならないように（Hiromi「ガッカリさせてしまうかも」）。
+   ★出すもの＝10天体＋ドラゴンヘッド＋キロン＋ASC・MC（Hiromi決定）。
+   ★計算の部品は節目ツール（../turning_points）と同じ。天体暦も同じファイルを写してある。
+     ⚠️どちらかの天体暦を直したら、もう片方も同じものに差し替える。
+   ★生まれた時間がないときは、その日の0:00と23:59で星座が変わるかを見る。変わる天体だけ両方を出す（Hiromi決定＝月も同じ扱い）。
+   ★精度＝天体暦は pyswisseph との差 最大0.1度。境目から0.2度以内は「境目のすぐ近く」の印を付ける。 */
+function cum(a){const o=new Float64Array(a.length);o[0]=a[0];for(let i=1;i<a.length;i++)o[i]=o[i-1]+a[i];return o;}
+const SER={SUN:cum(EPH_SUN),JUP:cum(EPH_JUP),SAT:cum(EPH_SAT),CHI:cum(EPH_CHI)};
+const NAT={};[['MOON',NAT_MOON],['MER',NAT_MER],['VEN',NAT_VEN],['MAR',NAT_MAR],['URA',NAT_URA],['NEP',NAT_NEP],['PLU',NAT_PLU]]
+  .forEach(([k,o])=>{const c=new Float64Array(o.d.length);let t=0;for(let i=0;i<o.d.length;i++){t+=o.d[i];c[i]=t/100;}NAT[k]={step:o.step,n:o.n,c:c};});
+function cubic(a,b,c,d,t){const t2=t*t,t3=t2*t;
+  return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);}
+function natAt(k,jd){const o=NAT[k],x=(jd-NAT_START_JD)/o.step,i=Math.floor(x);
+  if(i<1||i+2>=o.n)return (i<0||i+1>=o.n)?null:o.c[i]+(o.c[i+1]-o.c[i])*(x-i);
+  return cubic(o.c[i-1],o.c[i],o.c[i+1],o.c[i+2],x-i);}
+function lonAt(k,jd){const x=(jd-EPH_START_JD)/EPH_STEP,i=Math.floor(x),a=SER[k];
+  if(i<0||i+1>=EPH_N)return null;
+  return (i<1||i+2>=EPH_N)?a[i]+(a[i+1]-a[i])*(x-i):cubic(a[i-1],a[i],a[i+1],a[i+2],x-i);}
+function meanNode(jd){const T=(jd-2451545.0)/36525;
+  const O=125.0445479-1934.1362891*T+0.0020754*T*T+T*T*T/467441-T*T*T*T/60616000;
+  return ((O%360)+360)%360;}
+function jdOf(y,m,d,h,mi){const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
+  const jdn=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
+  return jdn-0.5-9/24+((h||0)+(mi||0)/60)/24;}
+function ascmc(jd,lat,lon){
+  const T=(jd-2451545.0)/36525;
+  let gmst=280.46061837+360.98564736629*(jd-2451545.0)+0.000387933*T*T;
+  gmst=((gmst%360)+360)%360;
+  const lst=((gmst+lon)%360+360)%360, R=Math.PI/180;
+  const e=(23.439291-0.0130042*T)*R, ra=lst*R, la=lat*R;
+  const mc=Math.atan2(Math.tan(ra),Math.cos(e))/R;
+  let MC=((mc%360)+360)%360; if(Math.cos(ra)<0)MC=(MC+180)%360;
+  let ASC=Math.atan2(Math.cos(ra),-(Math.sin(ra)*Math.cos(e)+Math.tan(la)*Math.sin(e)))/R;
+  ASC=((ASC%360)+360)%360;
+  return{ASC:ASC,MC:MC};
+}
+const SIGNS=["牡羊座","牡牛座","双子座","蟹座","獅子座","乙女座","天秤座","蠍座","射手座","山羊座","水瓶座","魚座"];
+const PLACES=[["北海道",43.06,141.35],["青森",40.82,140.74],["岩手",39.70,141.15],["宮城",38.27,140.87],["秋田",39.72,140.10],["山形",38.24,140.36],["福島",37.75,140.47],["茨城",36.34,140.45],["栃木",36.57,139.88],["群馬",36.39,139.06],["埼玉",35.86,139.65],["千葉",35.61,140.12],["東京",35.69,139.69],["神奈川",35.45,139.64],["新潟",37.90,139.02],["富山",36.70,137.21],["石川",36.59,136.63],["福井",36.07,136.22],["山梨",35.66,138.57],["長野",36.65,138.18],["岐阜",35.39,136.72],["静岡",34.98,138.38],["愛知",35.18,136.91],["三重",34.73,136.51],["滋賀",35.00,135.87],["京都",35.02,135.76],["大阪",34.69,135.52],["兵庫",34.69,135.18],["奈良",34.69,135.83],["和歌山",34.23,135.17],["鳥取",35.50,134.24],["島根",35.47,133.05],["岡山",34.66,133.93],["広島",34.40,132.46],["山口",34.19,131.47],["徳島",34.07,134.56],["香川",34.34,134.04],["愛媛",33.84,132.77],["高知",33.56,133.53],["福岡",33.61,130.42],["佐賀",33.25,130.30],["長崎",32.74,129.87],["熊本",32.79,130.74],["大分",33.24,131.61],["宮崎",31.91,131.42],["鹿児島",31.56,130.56],["沖縄",26.21,127.68]];
+const sel=document.getElementById('place');
+PLACES.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];
+  if(p[0]==="東京")o.selected=true;sel.appendChild(o);});
+
+const N360=x=>((x%360)+360)%360;
+const BODIES=[['SUN','太陽',j=>lonAt('SUN',j)],['MOON','月',j=>natAt('MOON',j)],['MER','水星',j=>natAt('MER',j)],
+  ['VEN','金星',j=>natAt('VEN',j)],['MAR','火星',j=>natAt('MAR',j)],['JUP','木星',j=>lonAt('JUP',j)],
+  ['SAT','土星',j=>lonAt('SAT',j)],['URA','天王星',j=>natAt('URA',j)],['NEP','海王星',j=>natAt('NEP',j)],
+  ['PLU','冥王星',j=>natAt('PLU',j)],['NODE','ドラゴンヘッド',j=>meanNode(j)],['CHI','キロン',j=>lonAt('CHI',j)]];
+const sg=L=>Math.floor(N360(L)/30);
+const near=L=>{const r=N360(L)%30;return r<0.2||r>29.8;};
+
+
+/* ── 円の絵（2026-12-01 Hiromi「空のイメージで描画できたら最高」）──
+   ★ホロスコープの円は、横の線＝地平線／上半分＝生まれた瞬間に空に出ていた側／左＝東（ASC）。これをそのまま「空」として描く。
+   ★時間があるとき＝ASCを左に置き、上半分を空の色に（太陽が地平線の上なら昼、下なら夜）。
+   ★時間がないとき＝地平線は描けない。牡羊座0度を左に置き、正午の位置で並べる（その旨を添える）。
+   ⚠️黄経は反時計回りに増える（ASCの次＝左下＝地平線の下）。 */
+const SHORT=["牡羊","牡牛","双子","蟹","獅子","乙女","天秤","蠍","射手","山羊","水瓶","魚"];
+function chartSVG(pts,asc,mc){
+  const W=360,cx=180,cy=180,R=170,RS=142,RP=124,RL=100,ref=(asc===null?0:asc);
+  const ang=L=>Math.PI+(L-ref)*Math.PI/180;
+  const P=(L,r)=>[cx+r*Math.cos(ang(L)),cy-r*Math.sin(ang(L))];
+  const f=n=>n.toFixed(1);
+  let s='<svg viewBox="0 0 '+W+' '+W+'" width="100%" style="max-width:420px;display:block;margin:6px auto 4px" role="img" aria-label="生まれたときの星の配置">';
+  if(asc!==null){
+    const sun=pts.find(p=>p.k==='SUN'), day=Math.sin(ang(sun.L))>0;
+    s+='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'+
+       (day?'<stop offset="0" stop-color="#DCE6EE"/><stop offset="1" stop-color="#F6F1E7"/>'
+           :'<stop offset="0" stop-color="#3E4763"/><stop offset="1" stop-color="#6E6F86"/>')+'</linearGradient></defs>';
+    s+='<path d="M '+(cx-RS)+' '+cy+' A '+RS+' '+RS+' 0 0 1 '+(cx+RS)+' '+cy+' Z" fill="url(#sky)"/>';
+    s+='<path d="M '+(cx-RS)+' '+cy+' A '+RS+' '+RS+' 0 0 0 '+(cx+RS)+' '+cy+' Z" fill="#EFE7DA"/>';
+    if(!day){[[120,90],[150,62],[205,70],[240,105],[95,130],[180,48],[265,140],[135,120]].forEach(([x,y])=>{
+      s+='<circle cx="'+x+'" cy="'+y+'" r="0.9" fill="#F3EEDF" opacity=".8"/>';});}
+    s+='<line x1="'+(cx-RS)+'" y1="'+cy+'" x2="'+(cx+RS)+'" y2="'+cy+'" stroke="#B08D57" stroke-width="1"/>';
+    s+='<text x="'+(cx-RS+8)+'" y="'+(cy+14)+'" font-size="10" fill="#7C736A">東</text>';
+    s+='<text x="'+(cx+RS-18)+'" y="'+(cy+14)+'" font-size="10" fill="#7C736A">西</text>';
+    s+='<text x="'+cx+'" y="'+(cy+16)+'" font-size="9.5" fill="#9A8F83" text-anchor="middle">地平線</text>';
+    const [mx,my]=P(mc,RS);
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+f(mx)+'" y2="'+f(my)+'" stroke="#B08D57" stroke-width=".8" stroke-dasharray="3 3"/>';
+    const [tx,ty]=P(mc,46);
+    s+='<text x="'+f(tx)+'" y="'+f(ty+3)+'" font-size="9.5" fill="'+(day?'#8A6D3B':'#EDE6D6')+'" text-anchor="middle">MC</text>';
+  }else{
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+RS+'" fill="#FBF7F1"/>';
+  }
+  /* 星座の輪 */
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#E3D3BC"/><circle cx="'+cx+'" cy="'+cy+'" r="'+RS+'" fill="none" stroke="#E3D3BC"/>';
+  for(let i=0;i<12;i++){
+    const [x1,y1]=P(i*30,RS),[x2,y2]=P(i*30,R);
+    s+='<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="#E3D3BC"/>';
+    const [lx,ly]=P(i*30+15,(R+RS)/2);
+    s+='<text x="'+f(lx)+'" y="'+f(ly+4)+'" font-size="11" fill="#7C736A" text-anchor="middle">'+SHORT[i]+'</text>';
+  }
+  /* 天体（重なる名前は少しずらす。点は本当の位置） */
+  const list=pts.map(p=>({...p,a:N360(p.L-ref)})).sort((x,y)=>x.a-y.a);
+  const gap=9; const pos=list.map(p=>p.a);
+  for(let it=0;it<30;it++){let moved=false;
+    for(let i=0;i<pos.length;i++){const j=(i+1)%pos.length;let d=N360(pos[j]-pos[i]);
+      if(pos.length>1&&d<gap){const push=(gap-d)/2;pos[i]-=push;pos[j]+=push;moved=true;}}
+    if(!moved)break;}
+  /* 名前の置き場所＝まず本当の位置の内側（RL）。ほかの名前と重なったら、さらに内側へ20ずつ下げる。
+     ★2026-12-01 試作で「太陽・土星」「天王星・冥王星」が重なった → 文字の幅で重なりを見る（角度だけでは左右で重なる） */
+  const placed=[];
+  list.forEach((p,i)=>{
+    const w=p.ja.length*10.5+4;
+    /* 候補＝半径5段×角度5通り。重ならない最初の場所に置く（すべて重なるときは最初の場所） */
+    let qx,qy,found=false;
+    outer: for(const r of [RL,86,72,58,44]){ for(const da of [0,7,-7,14,-14]){
+      const [x,y]=P(ref+pos[i]+da,r);
+      if(!placed.some(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<13)){qx=x;qy=y;found=true;break outer;}}}
+    if(!found)[qx,qy]=P(ref+pos[i],RL);
+    placed.push({x:qx,y:qy,w:w});
+    const [px,py]=P(p.L,RP+8);
+    const dark=(asc!==null)&&Math.sin(ang(p.L))>0&&!pts.find(z=>z.k==='SUN'&&Math.sin(ang(z.L))>0);
+    s+='<circle cx="'+f(px)+'" cy="'+f(py)+'" r="2.6" fill="#B08D57"/>';
+    s+='<line x1="'+f(px)+'" y1="'+f(py)+'" x2="'+f(qx)+'" y2="'+f(qy)+'" stroke="#C9B48E" stroke-width=".6"/>';
+    s+='<text x="'+f(qx)+'" y="'+f(qy+3.5)+'" font-size="10" fill="'+(dark?'#F3EEDF':'#3A3632')+'" text-anchor="middle">'+p.ja+'</text>';
+  });
+  s+='</svg>';
+  return s;
+}
+function run(){
+  const err=document.getElementById('err');err.textContent='';
+  const y=+document.getElementById('by').value,m=+document.getElementById('bm').value,d=+document.getElementById('bd').value;
+  if(!y||!m||!d||y<1920||y>2045||m<1||m>12||d<1||d>31){err.textContent='生まれた年・月・日を入れてください（1920〜2045年）。';return;}
+  const hv=document.getElementById('bh').value, mv=document.getElementById('bmin').value;
+  const hasTime = hv!=='' && !isNaN(+hv);
+  const j0=jdOf(y,m,d,hasTime?+hv:12,hasTime?(+mv||0):0), jA=jdOf(y,m,d,0,0), jB=jdOf(y,m,d,23,59);
+  let split=false, nearAny=false, nearAngle=false;
+  const jC=hasTime?j0:jdOf(y,m,d,12,0);
+  const SHORTNM={SUN:'太陽',MOON:'月',MER:'水星',VEN:'金星',MAR:'火星',JUP:'木星',SAT:'土星',URA:'天王星',NEP:'海王星',PLU:'冥王星',NODE:'DH',CHI:'キロン'};
+  const pts=BODIES.map(([k,ja,fn])=>({k:k,ja:SHORTNM[k],L:fn(jC)})).filter(p=>p.L!==null).map(p=>({...p,L:N360(p.L)}));
+  let am=null; if(hasTime){const p=PLACES[+sel.value]; am=ascmc(j0,p[1],p[2]);}
+  let h='<h2>生まれたときの星座</h2><table><tr><th>天体・ポイント</th><th>星座</th></tr>';
+  BODIES.forEach(([k,ja,fn],i)=>{
+    let txt,mk='';
+    if(hasTime){const L=fn(j0); if(L===null){txt=null;}else{txt=SIGNS[sg(L)];if(near(L)){mk='＊';nearAny=true;}}}
+    else{const a=fn(jA),b=fn(jB);
+      if(a===null||b===null){txt=null;}
+      else if(sg(a)===sg(b)){txt=SIGNS[sg(a)];if(near(a)||near(b)){mk='＊';nearAny=true;}}
+      else{txt=SIGNS[sg(a)]+' または '+SIGNS[sg(b)];mk='※';split=true;}}
+    h+='<tr'+(k==='NODE'?' class="sep"':'')+'><td class="nm">'+ja+'</td>'+
+       (txt?'<td class="sg">'+txt+(mk?'<span class="mk">'+mk+'</span>':'')+'</td>':'<td class="none">この期間は出せません</td>')+'</tr>';
+  });
+  if(hasTime){
+    [['ASC','アセンダント（ASC）'],['MC','MC']].forEach(([k,ja],i)=>{
+      /* ★2026-12-01 Hiromi決定（A案）＝ASC・MCは境目から3度以内で＊。
+         理由＝生まれた場所は県庁所在地で計算している（札幌→釧路・那覇→石垣でASCが平均3度ずれる）＋出生時刻10分でASCは約2.5度動く。
+         ⚠️天体の＊（0.2度）とは幅が違う。どちらも同じ＊で、説明文で両方を言う。 */
+      const L=am[k]; let mk='';
+      const r=N360(L)%30; if(r<3||r>27){mk='＊';nearAngle=true;}
+      h+='<tr'+(i===0?' class="sep"':'')+'><td class="nm">'+ja+'</td><td class="sg">'+SIGNS[sg(L)]+(mk?'<span class="mk">'+mk+'</span>':'')+'</td></tr>';});
+  }else{
+    h+='<tr class="sep"><td class="nm">アセンダント（ASC）</td><td class="none">生まれた時間と場所を入れると出ます</td></tr>'+
+       '<tr><td class="nm">MC</td><td class="none">生まれた時間と場所を入れると出ます</td></tr>';
+  }
+  h+='</table>';
+  if(split)h+='<p class="note">※ お生まれの日に星座を移っているので、2つ出ています。上の「＋ 生まれた時間と場所がわかる方へ」に時間を入れると、どちらか確かめられます。</p>';
+  if(nearAny)h+='<p class="note">＊（天体）星座の境目のすぐ近くです。生まれた時間や計算のしかたによって、となりの星座になることがあります。</p>';
+  if(nearAngle)h+='<p class="note">＊（アセンダント・MC）星座の境目の近くです。生まれた場所（県庁所在地で計算しています）や時間が少し違うと、となりの星座になることがあります。</p>';
+  h+='<p class="note" style="margin-top:14px"><strong>アセンダント（ASC）</strong>＝生まれた瞬間、東の地平線にあった星座。<strong>MC</strong>＝生まれた瞬間、空のいちばん高いところにあった星座。<strong>ドラゴンヘッド</strong>（円の絵ではDH）＝月の通り道と太陽の通り道が交わる点のひとつ。<strong>キロン</strong>＝土星と天王星のあいだをめぐる小さな天体。</p>';
+  /* ★2026-12-01 Hiromi＝表（文章）が先、図があと（記事から「水星は何座？」を見に来る人が、開いてすぐ表を見られるように） */
+  h+='<h2>生まれた日の空</h2>'+chartSVG(pts,am?am.ASC:null,am?am.MC:null)+
+    (hasTime?'<p class="note" style="text-align:center;margin-top:0">横の線が地平線。上半分が、生まれた瞬間に空に出ていた星です。左が東。</p>'
+            :'<p class="note" style="text-align:center;margin-top:0">生まれた時間がわからないので、地平線は描いていません。お昼12時の位置で並べています（月は1日に約13度動きます）。</p>');
+  const out=document.getElementById('out');out.innerHTML=h;out.style.display='block';
+  try{if(window.__count)window.__count('calc');}catch(e){}
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('go').addEventListener('click',run);
+document.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+</script>
+<!-- 利用カウンター｜⚠️生年月日などの入力値は送らない。送るのは「開いた」「計算した」という事実だけ。
+     数字の読み方＝ https://abacus.jasoncameron.dev/get/hiromi-hz-2026/open と .../calc をブラウザで開く（開いても増えない）
+     ⚠️検算するときは、このカウンターを止めて行う（2026-12-01 節目ツールで検算が数に入った） -->
+<script>
+(function(){
+  try{
+    if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){window.__count=function(){};return;}
+    var BASE='https://abacus.jasoncameron.dev/hit/hiromi-hz-2026/';
+    window.__count=function(key){
+      try{ fetch(BASE+key,{cache:'no-store',keepalive:true})['catch'](function(){}); }catch(e){}
+    };
+    window.__count('open');
+    if(/[?&]from=line/.test(location.search)) window.__count('open-line');
+    if(/[?&]from=note/.test(location.search)) window.__count('open-note');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
