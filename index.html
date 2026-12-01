@@ -269,6 +269,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
     window.__count('open');
     if(/[?&]from=line/.test(location.search)) window.__count('open-line');
     if(/[?&]from=note/.test(location.search)) window.__count('open-note');
+    if(/[?&]from=ameblo/.test(location.search)) window.__count('open-ameblo');
   }catch(e){}
 })();
 </script>
